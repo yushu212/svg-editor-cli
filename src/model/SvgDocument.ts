@@ -163,6 +163,6 @@ export class SvgDocument {
 
   private requireUnused(id: string, locations: ReadonlyMap<string, Location>): void {
     SvgValue.id(id);
-    if (locations.has(id)) throw new Error(`id already exists: ${id}`);
+    if (locations.has(id) || this.rootAttributes.get('id') === id) throw new Error(`id already exists: ${id}`);
   }
 }

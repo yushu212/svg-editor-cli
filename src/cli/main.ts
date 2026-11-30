@@ -8,6 +8,8 @@ import { GroupCommand } from '../commands/GroupCommand';
 import { InitCommand } from '../commands/InitCommand';
 import { MoveCommand } from '../commands/MoveCommand';
 import { RedoCommand } from '../commands/RedoCommand';
+import { ReadCommand } from '../commands/ReadCommand';
+import { SaveCommand } from '../commands/SaveCommand';
 import { ReorderCommand } from '../commands/ReorderCommand';
 import { ScaleCommand } from '../commands/ScaleCommand';
 import { SetCommand } from '../commands/SetCommand';
@@ -16,13 +18,16 @@ import { ShowCommand } from '../commands/ShowCommand';
 import { TreeCommand } from '../commands/TreeCommand';
 import { UndoCommand } from '../commands/UndoCommand';
 import { UngroupCommand } from '../commands/UngroupCommand';
+import { SvgCodec } from '../io/SvgCodec';
+import { SvgFiles } from '../io/SvgFiles';
 import { ShapeFactory } from '../model/ShapeFactory';
 import { CommandLine } from './CommandLine';
 
 const display = new ShapeDisplay();
 const factory = new ShapeFactory();
+const files = new SvgFiles(new SvgCodec(factory));
 const cli = new CommandLine(new EditorSession(), [
-  new InitCommand(), new CanvasCommand(),
+  new InitCommand(), new ReadCommand(files), new SaveCommand(files), new CanvasCommand(),
   new CreateCommand(factory), new DeleteCommand(), new MoveCommand(), new ScaleCommand(),
   new SetCommand(), new GroupCommand(), new UngroupCommand(), new AddToCommand(),
   new ReorderCommand('front', true), new ReorderCommand('back', false),
