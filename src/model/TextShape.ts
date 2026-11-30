@@ -14,6 +14,10 @@ export class TextShape extends GeometryShape {
     return this.content;
   }
 
+  override get inlineGeometry(): string {
+    return `(${this.coordinate('x')},${this.coordinate('y')}) ${JSON.stringify(this.content)}`;
+  }
+
   protected override setEditable(name: string, value: string): boolean {
     if (name !== 'text') return super.setEditable(name, value);
     this.content = SvgValue.text(value);

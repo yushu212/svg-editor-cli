@@ -27,6 +27,10 @@ export abstract class Shape {
     return '';
   }
 
+  get inlineGeometry(): string {
+    return this.geometry;
+  }
+
   get styles(): string {
     return ['fill', 'stroke', 'stroke-width']
       .filter(name => this.attributes.has(name))

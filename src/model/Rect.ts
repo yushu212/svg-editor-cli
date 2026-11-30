@@ -7,8 +7,8 @@ export class Rect extends GeometryShape {
     super(id, [['x', 'y']], ['width', 'height'], geometry);
   }
 
-  override get geometry(): string {
-    return `x=${this.coordinate('x')} y=${this.coordinate('y')} width=${this.coordinate('width')} height=${this.coordinate('height')}`;
+  override get inlineGeometry(): string {
+    return `x=${this.coordinate('x')} y=${this.coordinate('y')} w=${this.coordinate('width')} h=${this.coordinate('height')}`;
   }
 
   protected override emptyCopy(): Rect {
