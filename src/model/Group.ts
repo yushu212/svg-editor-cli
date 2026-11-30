@@ -12,9 +12,8 @@ export class Group extends Shape {
     return this.members;
   }
 
-  protected override translateGeometry(dx: number, dy: number): string {
+  protected override translateGeometry(dx: number, dy: number): void {
     for (const child of this.members) child.move(dx, dy);
-    return `by (${dx},${dy})`;
   }
 
   protected override scaleGeometry(factor: number): void {

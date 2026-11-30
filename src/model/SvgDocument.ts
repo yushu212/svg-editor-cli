@@ -108,6 +108,8 @@ export class SvgDocument {
     if (!shape.children) throw new Error(`not a container: ${id}`);
     if (!parent) throw new Error(`cannot ungroup top-level container: ${id}`);
     const members = [...shape.children];
+    const transform = shape.svgAttributes().get('transform');
+    if (transform) for (const member of members) member.prependTransform(transform);
     siblings.replace(shape, members);
     return members.length;
   }

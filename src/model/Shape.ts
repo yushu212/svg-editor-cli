@@ -27,6 +27,10 @@ export abstract class Shape {
     return '';
   }
 
+  get geometryNames(): readonly string[] {
+    return [];
+  }
+
   get inlineGeometry(): string {
     return this.geometry;
   }
@@ -34,7 +38,7 @@ export abstract class Shape {
   get styles(): string {
     return ['fill', 'stroke', 'stroke-width']
       .filter(name => this.attributes.has(name))
-      .map(name => `${name}=${this.attributes.get(name)}`).join(' ');
+      .map(name => `${name}=${this.displayValue(this.attributes.get(name) ?? '')}`).join(' ');
   }
 
   svgAttributes(): ReadonlyMap<string, string> {
@@ -47,16 +51,22 @@ export abstract class Shape {
 
   setAttribute(name: string, value: string): string {
     if (!this.setEditable(name, value)) throw new Error(`unknown attribute: ${name}`);
-    return name === 'text' ? JSON.stringify(this.textContent) : this.value(name) ?? value;
+    return name === 'text' ? JSON.stringify(this.textContent) : this.displayValue(this.value(name) ?? value);
   }
 
-  move(dx: number, dy: number): string {
-    const transform = this.value('transform');
-    if (transform) {
-      this.store('transform', `translate(${dx},${dy}) ${transform}`);
-      return `by (${dx},${dy})`;
-    }
-    return this.translateGeometry(dx, dy);
+  move(dx: number, dy: number): void {
+    if (this.value('transform')) this.prependTransform(`translate(${dx},${dy})`);
+    else this.translateGeometry(dx, dy);
+  }
+
+  describeMove(dx: number, dy: number): string {
+    const coordinates = this.value('transform') ? undefined : this.position;
+    return coordinates === undefined ? `by (${dx},${dy})` : `to ${coordinates}`;
+  }
+
+  prependTransform(prefix: string): void {
+    const previous = this.value('transform');
+    this.store('transform', previous ? `${prefix} ${previous}` : prefix);
   }
 
   scale(factor: number): void {
@@ -76,8 +86,12 @@ export abstract class Shape {
   }
 
   protected abstract emptyCopy(): Shape;
-  protected abstract translateGeometry(dx: number, dy: number): string;
+  protected abstract translateGeometry(dx: number, dy: number): void;
   protected abstract scaleGeometry(factor: number): void;
+
+  protected get position(): string | undefined {
+    return undefined;
+  }
 
   protected setEditable(name: string, value: string): boolean {
     if (name === 'fill' || name === 'stroke') {
@@ -93,6 +107,10 @@ export abstract class Shape {
 
   protected store(name: string, value: string): void {
     this.attributes.set(name, SvgValue.text(value));
+  }
+
+  private displayValue(value: string): string {
+    return /[\r\n]/.test(value) ? JSON.stringify(value) : value;
   }
 
   protected value(name: string): string | undefined {

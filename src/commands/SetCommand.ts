@@ -14,10 +14,11 @@ export class SetCommand extends EditCommand {
     const { shape } = draft.locate(values[0]!);
     const name = values[1]!;
     const previous = name === 'text' ? JSON.stringify(shape.textContent) : shape.svgAttributes().get(name);
+    const restored = previous && /[\r\n]/.test(previous) ? JSON.stringify(previous) : previous;
     const updated = shape.setAttribute(name, values[2]!);
     return {
       message: `${shape.label} updated: ${name}=${updated}`,
-      undo: previous === undefined ? `${shape.label} unset: ${name}` : `${shape.label} updated: ${name}=${previous}`,
+      undo: restored === undefined ? `${shape.label} unset: ${name}` : `${shape.label} updated: ${name}=${restored}`,
     };
   }
 }

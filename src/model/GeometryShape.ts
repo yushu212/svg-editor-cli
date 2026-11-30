@@ -21,7 +21,7 @@ export abstract class GeometryShape extends Shape {
     return this.geometryNames.map(name => `${name}=${this.coordinate(name)}`).join(' ');
   }
 
-  protected get geometryNames(): string[] {
+  override get geometryNames(): string[] {
     return [...this.points.flat(), ...this.sizes];
   }
 
@@ -37,15 +37,17 @@ export abstract class GeometryShape extends Shape {
     return true;
   }
 
-  protected override translateGeometry(dx: number, dy: number): string {
-    const points = this.points.map(([x, y]) => {
+  protected override get position(): string {
+    return this.points.map(([x, y]) => `(${this.coordinate(x)},${this.coordinate(y)})`).join(' -> ');
+  }
+
+  protected override translateGeometry(dx: number, dy: number): void {
+    for (const [x, y] of this.points) {
       const newX = SvgValue.finite(this.coordinate(x) + dx, x);
       const newY = SvgValue.finite(this.coordinate(y) + dy, y);
       this.store(x, String(newX));
       this.store(y, String(newY));
-      return `(${newX},${newY})`;
-    });
-    return `to ${points.join(' -> ')}`;
+    }
   }
 
   protected override scaleGeometry(factor: number): void {

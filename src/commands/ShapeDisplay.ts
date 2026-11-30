@@ -19,7 +19,7 @@ export class ShapeDisplay {
     const { shape, parent } = document.locate(id);
     const lines = [`${shape.label}  parent=${parent?.label ?? 'svg'}`];
     const detail = [shape.geometry, shape.styles];
-    const visible = new Set(['fill', 'stroke', 'stroke-width', ...shape.geometry.split(' ').map(value => value.split('=')[0])]);
+    const visible = new Set(['fill', 'stroke', 'stroke-width', ...shape.geometryNames]);
     for (const [name, value] of shape.svgAttributes()) {
       if (!visible.has(name)) detail.push(`${name}=${JSON.stringify(value)}`);
     }

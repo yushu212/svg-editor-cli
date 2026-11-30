@@ -34,7 +34,13 @@ export class SvgFiles {
     } catch {
       throw new Error(`cannot write file: ${file}`);
     } finally {
-      if (temporaryDirectory) rmSync(temporaryDirectory, { recursive: true, force: true });
+      if (temporaryDirectory) {
+        try {
+          rmSync(temporaryDirectory, { recursive: true, force: true });
+        } catch {
+          // Cleanup cannot change whether the destination was committed.
+        }
+      }
     }
   }
 }

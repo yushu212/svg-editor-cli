@@ -15,9 +15,9 @@ export class MoveCommand extends EditCommand {
     const { shape } = draft.locate(values[0]!);
     const dx = SvgValue.number(values[1]!, 'dx');
     const dy = SvgValue.number(values[2]!, 'dy');
-    const origin = shape.clone().move(0, 0);
-    const position = shape.move(dx, dy);
-    const reverse = origin.startsWith('to ') ? origin : `by (${-dx},${-dy})`;
+    const reverse = shape.describeMove(-dx, -dy);
+    shape.move(dx, dy);
+    const position = shape.describeMove(dx, dy);
     return { message: `${shape.label} moved ${position}`, undo: `${shape.label} moved back ${reverse}` };
   }
 }

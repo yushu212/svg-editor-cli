@@ -1,4 +1,3 @@
-import { resolve } from 'node:path';
 import type { SvgFiles } from '../io/SvgFiles';
 import { Command } from './Command';
 import type { CommandArguments } from './CommandArguments';
@@ -15,7 +14,7 @@ export class ReadCommand extends Command {
     const file = values[0]!;
     const { document, warnings } = this.files.read(file);
     const message = `read ${file} (${document.elementCount} elements)`;
-    session.open(document, resolve(file));
+    session.open(document, file);
     return [...warnings, message].join('\n');
   }
 }
